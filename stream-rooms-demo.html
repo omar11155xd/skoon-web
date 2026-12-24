@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام الغرف المباشرة | نموذج تجريبي</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b25;
+      --surface-2: #222636;
+      --border: #2e3347;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --accent: #22d3ee;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.2rem; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .dot.live { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, input, select, textarea {
+      font-family: inherit; font-size: 0.95rem;
+      color: var(--text); background: var(--surface-2);
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; outline: none; transition: 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover { background: #2c3146; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: #dc2626; border-color: #dc2626; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: #059669; border-color: #059669; }
+    .btn-success:hover { background: #047857; }
+    .tab-btn.active { background: var(--primary); border-color: var(--primary); }
+    .hidden { display: none !important; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin-bottom: 12px; font-size: 1.1rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .stat { background: var(--surface-2); padding: 14px; border-radius: 12px; border: 1px solid var(--border); }
+    .stat .label { color: var(--muted); font-size: 0.85rem; }
+    .stat .val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .col { display: flex; flex-direction: column; gap: 10px; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .badge.live { background: rgba(239,68,68,0.18); border-color: var(--danger); color: #fca5a5; }
+    .badge.ok { background: rgba(16,185,129,0.18); border-color: var(--success); color: #6ee7b7; }
+    .room-item, .viewer-item, .msg-item {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .chat-box {
+      height: 280px; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 8px; padding: 10px; background: #12151e; border-radius: 10px;
+      border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .msg-item { flex-direction: column; align-items: flex-start; padding: 8px 12px; }
+    .msg-meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 8px; width: 100%; justify-content: space-between; }
+    .msg-author { font-weight: 700; color: var(--accent); }
+    .msg-author.streamer { color: #c4b5fd; }
+    .pinned {
+      background: rgba(124,58,237,0.16); border: 1px solid var(--primary);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.92rem;
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .toast {
+      position: fixed; bottom: 20px; left: 20px;
+      background: var(--surface-2); border: 1px solid var(--primary);
+      padding: 10px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      z-index: 999; font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="dot" id="globalDot"></span>
+        <span>منصة الغرف المباشرة (تجريبي بدون تسجيل)</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-view="home">الرئيسية</button>
+        <button class="tab-btn" data-view="viewer">دخول المتابع</button>
+        <button class="tab-btn" data-view="streamer">لوحة الستريمر</button>
+      </div>
+    </header>
+
+    <!-- HOME VIEW -->
+    <section id="view-home">
+      <div class="grid-2">
+        <div class="card">
+          <h2>دخول مباشر للمتابعين</h2>
+          <p class="muted" style="margin-bottom:14px;">ادخل إلى أي غرفة بث مباشرة عبر رمز الغرفة أو اختيارها من القائمة بدون الحاجة لإنشاء حساب أو تسجيل دخول.</p>
+          <button class="btn-primary" onclick="switchView('viewer')">دخول كمتابع الآن</button>
+        </div>
+        <div class="card">
+          <h2>لوحة تحكم الستريمر</h2>
+          <p class="muted" style="margin-bottom:14px;">أنشئ غرفاً جديدة، فعّل أو أوقف البث المباشر، ثبّت إعلانات، تحكم في الدردشة، وأدر المتابعين المتصلين لحظياً.</p>
+          <button class="btn-success" onclick="switchView('streamer')">فتح لوحة الستريمر</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>الغرف النشطة حالياً</h3>
+        <div id="homeRoomsList" class="col"></div>
+      </div>
+    </section>
+
+    <!-- VIEWER VIEW -->
+    <section id="view-viewer" class="hidden">
+      <div id="viewerJoinCard" class="card">
+        <h2>الدخول المباشر لغرفة (بدون تسجيل)</h2>
+        <div class="row">
+          <input id="viewerNameInput" type="text" placeholder="اسمك الظاهر (اختياري)" />
+          <input id="viewerRoomInput" type="text" placeholder="رمز الغرفة مثل ROOM-101" />
+          <button class="btn-primary" onclick="joinAsViewer()">انضمام مباشر</button>
+        </div>
+        <p class="muted" style="margin-top:10px;">إذا تركت الاسم فارغاً سيتم توليد اسم ضيف تلقائياً.</p>
+      </div>
+
+      <div id="viewerRoomCard" class="card hidden">
+        <div class="row" style="justify-content:space-between; margin-bottom:14px;">
+          <div>
+            <h2 id="vRoomTitle" style="margin-bottom:4px;">غرفة</h2>
+            <div class="row">
+              <span id="vLiveBadge" class="badge">غير مباشر</span>
+              <span class="badge">الرمز: <strong id="vRoomCode"></strong></span>
+              <span class="badge">أنت: <strong id="vMyName"></strong></span>
+              <span class="badge">المتصلون: <strong id="vViewerCount">0</strong></span>
+            </div>
+          </div>
+          <div class="row">
+            <button onclick="copyInviteLink(currentViewerRoom)">نسخ رابط الغرفة</button>
+            <button class="btn-danger" onclick="leaveViewerRoom()">مغادرة</button>
+          </div>
+        </div>
+
+        <div id="vPinnedBox" class="pinned hidden"></div>
+
+        <div class="chat-box" id="vChatBox"></div>
+        <div class="row">
+          <input id="vChatInput" type="text" style="flex:1;" placeholder="اكتب رسالتك في الغرفة..." onkeydown="if(event.key==='Enter') sendViewerMessage()" />
+          <button class="btn-primary" id="vSendBtn" onclick="sendViewerMessage()">إرسال</button>
+        </div>
+        <p id="vChatNotice" class="muted" style="margin-top:8px;"></p>
+      </div>
+    </section>
+
+    <!-- STREAMER VIEW -->
+    <section id="view-streamer" class="hidden">
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="stat"><div class="label">إجمالي الغرف</div><div class="val" id="sTotalRooms">0</div></div>
+        <div class="stat"><div class="label">الغرف المباشرة</div><div class="val" id="sLiveRooms">0</div></div>
+        <div class="stat"><div class="label">إجمالي المتابعين</div><div class="val" id="sTotalViewers">0</div></div>
+      </div>
+
+      <div class="card">
+        <h3>إنشاء غرفة جديدة بدون تسجيل</h3>
+        <div class="row">
+          <input id="newRoomTitle" type="text" placeholder="عنوان الغرفة (مثال: جلسة الأسئلة)" style="flex:1;" />
+          <input id="newRoomCode" type="text" placeholder="رمز مخصص (اختياري)" />
+          <button class="btn-primary" onclick="createRoom()">إنشاء الغرفة</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>إدارة الغرف</h3>
+          <div id="sRoomsList" class="col"></div>
+        </div>
+
+        <div class="card" id="sControlPanel">
+          <h3 id="sActiveRoomTitle">اختر غرفة لإدارتها</h3>
+          <div id="sControlsBody" class="hidden col">
+            <div class="row">
+              <button id="sToggleLiveBtn" class="btn-success" onclick="toggleLive()">بدء البث</button>
+              <button id="sToggleChatBtn" onclick="toggleChatLock()">إغلاق الدردشة</button>
+              <button onclick="copyInviteLink(selectedStreamerRoom)">نسخ رابط الدعوة</button>
+              <button class="btn-danger" onclick="deleteSelectedRoom()">حذف الغرفة</button>
+            </div>
+
+            <div>
+              <label class="muted">إعلان / رسالة مثبتة للمتابعين:</label>
+              <div class="row" style="margin-top:6px;">
+                <input id="sPinnedInput" type="text" style="flex:1;" placeholder="اكتب إعلاناً يظهر أعلى الغرفة..." />
+                <button class="btn-primary" onclick="updatePinned()">تثبيت</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="muted">المتابعون في الغرفة (<span id="sRoomViewerCount">0</span>):</label>
+              <div id="sViewersList" class="col" style="margin-top:6px;"></div>
+            </div>
+
+            <div>
+              <label class="muted">دردشة الستريمر المباشرة:</label>
+              <div class="chat-box" id="sChatBox" style="height:200px; margin-top:6px;"></div>
+              <div class="row">
+                <input id="sChatInput" type="text" style="flex:1;" placeholder="رسالة بصفتك الستريمر..." onkeydown="if(event.key==='Enter') sendStreamerMessage()" />
+                <button class="btn-primary" onclick="sendStreamerMessage()">إرسال</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = "stream_rooms_demo_v1";
+    const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("stream_rooms_demo_sync") : null;
+
+    let state = loadState();
+    let currentViewerRoom = null;
+    let currentViewerId = null;
+    let currentViewerName = null;
+    let selectedStreamerRoom = null;
+
+    function defaultState() {
+      return {
+        rooms: {
+          "LIVE-101": {
+            code: "LIVE-101",
+            title: "غرفة البث التجريبية الرئيسية",
+            isLive: true,
+            chatLocked: false,
+            pinned: "أهلاً بكم! هذه غرفة تجريبية مفتوحة بدون تسجيل دخول.",
+            viewers: [],
+            messages: [
+              { id: "m1", author: "الستريمر", role: "streamer", text: "مرحباً بالجميع في الغرفة التجريبية!", time: nowTime() }
+            ]
+          }
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const init = defaultState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (channel) channel.postMessage({ type: "sync", state });
+      renderAll();
+    }
+
+    if (channel) {
+      channel.onmessage = (e) => {
+        if (e.data && e.data.type === "sync") {
+          state = e.data.state;
+          renderAll();
+        }
+      };
+    }
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        state = JSON.parse(e.newValue);
+        renderAll();
+      }
+    });
+
+    function nowTime() {
+      return new Date().toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function switchView(view) {
+      ["home", "viewer", "streamer"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== view);
+        document.querySelector(`.tab-btn[data-view="${v}"]`).classList.toggle("active", v === view);
+      });
+      renderAll();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    function genRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "RM-";
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function createRoom() {
+      const title = document.getElementById("newRoomTitle").value.trim() || "غرفة جديدة";
+      let code = (document.getElementById("newRoomCode").value.trim() || genRoomCode()).toUpperCase();
+      if (state.rooms[code]) {
+        showToast("رمز الغرفة مستخدم بالفعل، اختر رمزاً آخر.");
+        return;
+      }
+      state.rooms[code] = {
+        code, title, isLive: false, chatLocked: false, pinned: "",
+        viewers: [],
+        messages: [{ id: "m-" + Date.now(), author: "النظام", role: "streamer", text: "تم إنشاء الغرفة بنجاح.", time: nowTime() }]
+      };
+      selectedStreamerRoom = code;
+      document.getElementById("newRoomTitle").value = "";
+      document.getElementById("newRoomCode").value = "";
+      saveState();
+      showToast("تم إنشاء الغرفة: " + code);
+    }
+
+    function joinRoomDirect(code) {
+      document.getElementById("viewerRoomInput").value = code;
+      switchView("viewer");
+    }
+
+    function joinAsViewer() {
+      const code = document.getElementById("viewerRoomInput").value.trim().toUpperCase();
+      if (!code || !state.rooms[code]) {
+        showToast("الغرفة غير موجودة. تحقق من الرمز أو اختر غرفة من الرئيسية.");
+        return;
+      }
+      const name = document.getElementById("viewerNameInput").value.trim() || ("متابع-" + Math.floor(100 + Math.random() * 900));
+      currentViewerRoom = code;
+      currentViewerName = name;
+      currentViewerId = "v-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+      state.rooms[code].viewers.push({ id: currentViewerId, name, joinedAt: nowTime() });
+      saveState();
+      showToast("تم دخولك إلى الغرفة " + code);
+    }
+
+    function leaveViewerRoom() {
+      if (currentViewerRoom && state.rooms[currentViewerRoom]) {
+        state.rooms[currentViewerRoom].viewers = state.rooms[currentViewerRoom].viewers.filter(v => v.id !== currentViewerId);
+        saveState();
+      }
+      currentViewerRoom = null;
+      currentViewerId = null;
+      renderAll();
+    }
+
+    function sendViewerMessage() {
+      if (!currentViewerRoom || !state.rooms[currentViewerRoom]) return;
+      const room = state.rooms[currentViewerRoom];
+      if (room.chatLocked) { showToast("الدردشة مغلقة حالياً من قبل الستريمر."); return; }
+      const input = document.getElementById("vChatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      room.messages.push({ id: "m-" + Date.now(), author: currentViewerName, role: "viewer", text, time: nowTime() });
+      input.value = "";
+      saveState();
+    }
+
+    function sendStreamerMessage() {
+      if (!selectedStreamerRoom || !state.rooms[selectedStreamerRoom]) return;
+      const input = document.getElementById("sChatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.rooms[selectedStreamerRoom].messages.push({
+        id: "m-" + Date.now(), author: "الستريمر", role: "streamer", text, time: nowTime()
+      });
+      input.value = "";
+      saveState();
+    }
+
+    function toggleLive() {
+      const room = state.rooms[selectedStreamerRoom];
+      if (!room) return;
+      room.isLive = !room.isLive;
+      saveState();
+      showToast(room.isLive ? "تم بدء البث المباشر!" : "تم إيقاف البث.");
+    }
+
+    function toggleChatLock() {
+      const room = state.rooms[selectedStreamerRoom];
+      if (!room) return;
+      room.chatLocked = !room.chatLocked;
+      saveState();
+      showToast(room.chatLocked ? "تم إغلاق الدردشة." : "تم فتح الدردشة.");
+    }
+
+    function updatePinned() {
+      const room = state.rooms[selectedStreamerRoom];
+      if (!room) return;
+      room.pinned = document.getElementById("sPinnedInput").value.trim();
+      saveState();
+      showToast("تم تحديث الإعلان المثبت.");
+    }
+
+    function kickViewer(viewerId) {
+      const room = state.rooms[selectedStreamerRoom];
+      if (!room) return;
+      room.viewers = room.viewers.filter(v => v.id !== viewerId);
+      saveState();
+      showToast("تم إخراج المتابع من الغرفة.");
+    }
+
+    function deleteSelectedRoom() {
+      if (!selectedStreamerRoom || !state.rooms[selectedStreamerRoom]) return;
+      delete state.rooms[selectedStreamerRoom];
+      if (currentViewerRoom === selectedStreamerRoom) currentViewerRoom = null;
+      selectedStreamerRoom = null;
+      saveState();
+      showToast("تم حذف الغرفة.");
+    }
+
+    function copyInviteLink(code) {
+      if (!code) return;
+      const url = location.href.split("#")[0] + "#room=" + encodeURIComponent(code);
+      if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+      showToast("تم نسخ رابط الدعوة: #room=" + code);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    }
+
+    function renderMessages(el, messages) {
+      el.innerHTML = messages.map(m => `
+        <div class="msg-item">
+          <div class="msg-meta">
+            <span class="msg-author ${m.role === 'streamer' ? 'streamer' : ''}">${escapeHtml(m.author)}</span>
+            <span>${escapeHtml(m.time)}</span>
+          </div>
+          <div>${escapeHtml(m.text)}</div>
+        </div>
+      `).join("") || '<div class="muted">لا توجد رسائل بعد.</div>';
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function renderAll() {
+      const rooms = Object.values(state.rooms);
+      const liveCount = rooms.filter(r => r.isLive).length;
+      const totalViewers = rooms.reduce((sum, r) => sum + r.viewers.length, 0);
+
+      document.getElementById("globalDot").classList.toggle("live", liveCount > 0);
+      document.getElementById("sTotalRooms").textContent = rooms.length;
+      document.getElementById("sLiveRooms").textContent = liveCount;
+      document.getElementById("sTotalViewers").textContent = totalViewers;
+
+      // Home list
+      const homeList = document.getElementById("homeRoomsList");
+      homeList.innerHTML = rooms.map(r => `
+        <div class="room-item">
+          <div>
+            <strong>${escapeHtml(r.title)}</strong>
+            <div class="muted">الرمز: ${escapeHtml(r.code)} | المتصلون: ${r.viewers.length}</div>
+          </div>
+          <div class="row">
+            <span class="badge ${r.isLive ? 'live' : ''}">${r.isLive ? 'مباشر الآن' : 'غير مباشر'}</span>
+            <button class="btn-primary" onclick="joinRoomDirect('${escapeHtml(r.code)}')">دخول</button>
+          </div>
+        </div>
+      `).join("") || '<div class="muted">لا توجد غرف حالياً. أنشئ غرفة من لوحة الستريمر.</div>';
+
+      // Viewer view
+      const joinCard = document.getElementById("viewerJoinCard");
+      const roomCard = document.getElementById("viewerRoomCard");
+      if (currentViewerRoom && state.rooms[currentViewerRoom]) {
+        const room = state.rooms[currentViewerRoom];
+        const stillIn = room.viewers.some(v => v.id === currentViewerId);
+        if (!stillIn) {
+          currentViewerRoom = null;
+          joinCard.classList.remove("hidden");
+          roomCard.classList.add("hidden");
+          showToast("تم إخراجك من الغرفة.");
+        } else {
+          joinCard.classList.add("hidden");
+          roomCard.classList.remove("hidden");
+          document.getElementById("vRoomTitle").textContent = room.title;
+          document.getElementById("vRoomCode").textContent = room.code;
+          document.getElementById("vMyName").textContent = currentViewerName;
+          document.getElementById("vViewerCount").textContent = room.viewers.length;
+          const badge = document.getElementById("vLiveBadge");
+          badge.textContent = room.isLive ? "مباشر الآن" : "غير مباشر";
+          badge.className = "badge " + (room.isLive ? "live" : "");
+          const pBox = document.getElementById("vPinnedBox");
+          pBox.classList.toggle("hidden", !room.pinned);
+          pBox.textContent = room.pinned ? "إعلان مثبت: " + room.pinned : "";
+          renderMessages(document.getElementById("vChatBox"), room.messages);
+          document.getElementById("vChatInput").disabled = room.chatLocked;
+          document.getElementById("vSendBtn").disabled = room.chatLocked;
+          document.getElementById("vChatNotice").textContent = room.chatLocked ? "الدردشة مغلقة حالياً من قبل الستريمر." : "";
+        }
+      } else {
+        joinCard.classList.remove("hidden");
+        roomCard.classList.add("hidden");
+      }
+
+      // Streamer rooms list
+      const sList = document.getElementById("sRoomsList");
+      if (!selectedStreamerRoom && rooms.length > 0) selectedStreamerRoom = rooms[0].code;
+      sList.innerHTML = rooms.map(r => `
+        <div class="room-item" style="${selectedStreamerRoom === r.code ? 'border-color: var(--primary);' : ''}">
+          <div>
+            <strong>${escapeHtml(r.title)}</strong>
+            <div class="muted">${escapeHtml(r.code)} • ${r.viewers.length} متابع</div>
+          </div>
+          <div class="row">
+            <span class="badge ${r.isLive ? 'live' : ''}">${r.isLive ? 'مباشر' : 'مغلق'}</span>
+            <button onclick="selectedStreamerRoom='${escapeHtml(r.code)}'; renderAll();">إدارة</button>
+          </div>
+        </div>
+      `).join("") || '<div class="muted">لا توجد غرف بعد.</div>';
+
+      // Streamer control panel
+      const activeRoom = selectedStreamerRoom ? state.rooms[selectedStreamerRoom] : null;
+      const body = document.getElementById("sControlsBody");
+      if (!activeRoom) {
+        document.getElementById("sActiveRoomTitle").textContent = "اختر غرفة لإدارتها";
+        body.classList.add("hidden");
+      } else {
+        document.getElementById("sActiveRoomTitle").textContent = "إدارة: " + activeRoom.title + " (" + activeRoom.code + ")";
+        body.classList.remove("hidden");
+        const liveBtn = document.getElementById("sToggleLiveBtn");
+        liveBtn.textContent = activeRoom.isLive ? "إيقاف البث" : "بدء البث";
+        liveBtn.className = activeRoom.isLive ? "btn-danger" : "btn-success";
+        document.getElementById("sToggleChatBtn").textContent = activeRoom.chatLocked ? "فتح الدردشة" : "إغلاق الدردشة";
+        document.getElementById("sPinnedInput").value = activeRoom.pinned || "";
+        document.getElementById("sRoomViewerCount").textContent = activeRoom.viewers.length;
+        document.getElementById("sViewersList").innerHTML = activeRoom.viewers.map(v => `
+          <div class="viewer-item">
+            <span>${escapeHtml(v.name)} <span class="muted">(${escapeHtml(v.joinedAt)})</span></span>
+            <button class="btn-danger" style="padding:4px 10px; font-size:0.8rem;" onclick="kickViewer('${escapeHtml(v.id)}')">إخراج</button>
+          </div>
+        `).join("") || '<div class="muted">لا يوجد متابعون متصلون حالياً.</div>';
+        renderMessages(document.getElementById("sChatBox"), activeRoom.messages);
+      }
+    }
+
+    // Handle invite hash like #room=LIVE-101
+    if (location.hash.startsWith("#room=")) {
+      const code = decodeURIComponent(location.hash.slice(6)).toUpperCase();
+      document.getElementById("viewerRoomInput").value = code;
+      switchView("viewer");
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+</html>
