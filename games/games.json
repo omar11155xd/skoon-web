@@ -1,0 +1,85 @@
+{
+  "games": [
+    {
+      "id": "fruit-roulette",
+      "name": "روليت الفواكه",
+      "nameEn": "Fruit Roulette",
+      "icon": "🍉",
+      "url": "games/fruit-roulette/index.html",
+      "category": "roulette",
+      "ready": true
+    },
+    {
+      "id": "elimination-roulette",
+      "name": "روليت الإقصاء",
+      "nameEn": "Elimination Roulette",
+      "icon": "🎡",
+      "url": "games/elimination-roulette/index.html",
+      "category": "roulette",
+      "ready": true
+    },
+    {
+      "id": "russian-roulette",
+      "name": "الروليت الروسي",
+      "nameEn": "Russian Roulette",
+      "icon": "🔫",
+      "url": "games/russian-roulette/index.html",
+      "category": "roulette",
+      "ready": true
+    },
+    {
+      "id": "tribe-roulette",
+      "name": "روليت مخفي",
+      "nameEn": "Tribe Roulette",
+      "icon": "🏹",
+      "url": "games/tribe-roulette/index.html",
+      "category": "roulette",
+      "ready": true
+    },
+    {
+      "id": "musical-chairs",
+      "name": "الكراسي الموسيقية",
+      "nameEn": "Musical Chairs",
+      "icon": "🎵",
+      "url": "games/musical-chairs/index.html",
+      "category": "party",
+      "ready": true
+    },
+    {
+      "id": "bomb",
+      "name": "القنبلة",
+      "nameEn": "Bomb",
+      "icon": "💣",
+      "url": "games/bomb/index.html",
+      "category": "party",
+      "ready": true
+    },
+    {
+      "id": "greed",
+      "name": "الطمع",
+      "nameEn": "Greed",
+      "icon": "🎰",
+      "url": "games/greed/index.html",
+      "category": "party",
+      "ready": true
+    },
+    {
+      "id": "snakes-ladders",
+      "name": "السلم والثعبان",
+      "nameEn": "Snakes & Ladders",
+      "icon": "🐍",
+      "url": "games/snakes-ladders/index.html",
+      "category": "board",
+      "ready": true
+    },
+    {
+      "id": "memory-challenge",
+      "name": "تحدي الذاكرة",
+      "nameEn": "Memory Challenge",
+      "icon": "🧠",
+      "url": "games/memory-challenge/index.html",
+      "category": "quiz",
+      "ready": true
+    }
+  ]
+}
