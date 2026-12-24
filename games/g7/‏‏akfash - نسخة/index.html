@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>برا السالفة — الإعدادات</title>
+<link rel="icon" href="../../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="../../auth/auth-client.js"></script>
+<!-- التحكم عن بعد: المتحكم يشغّل اللعبة من جواله (control.html) أو بأوامر الشات -->
+<script src="../../js/agp-remote-control.js"></script>
+<script src="../../auth/game-access-guard.js"></script>
+<script src="../../js/agp-stream-overlay.js"></script>
+<script src="../../js/agp-live-presence.js" data-game="out-of-coverage"></script>
+<link rel="stylesheet" href="oc-host.css">
+<script src="oc-net.js"></script>
+<script src="oc-gfx.js"></script>
+</head>
+<body>
+<div class="fx" aria-hidden="true"></div>
+<!-- التسلسل: 1) الإعدادات ← 2) game.html (اللوبي لوحة فوق المشهد بالباركود ورقم الغرفة، ثم المباراة) -->
+<header class="hdr">
+    <div class="side"><button class="hbtn exit" id="exitBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span class="lbl-txt">خروج</span></button></div>
+    <div class="logo"><img src="../../logo.png" alt="" onerror="this.style.display='none'"></div>
+    <div></div>
+</header>
+
+<main class="main">
+    <div class="wrap">
+        <div class="titlebox">
+            <span class="title">برا السالفة</span>
+            <span class="pill"><span class="dot"></span>اللاعبين يدخلون من جوالاتهم بالباركود أو رقم الغرفة</span>
+        </div>
+        <div class="scroll noscroll">
+            <div class="grid" id="sections"><div class="spinner" aria-label="جاري التحميل"></div></div>
+        </div>
+        <div class="footer">
+            <button class="cta" id="goBtn" type="button" disabled>الدخول للوبي<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+        </div>
+    </div>
+</main>
+
+<div class="ov" id="exitOv">
+    <div class="dlg">
+        <span class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg></span>
+        <b>الخروج؟</b>
+        <p>بترجع لمكتبة الألعاب</p>
+        <div class="two"><button class="btn-ghost" type="button" data-close>إلغاء</button><button class="btn-red" type="button" id="exitYes">خروج</button></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+    var NET = window.OCNet;
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+    var schema = null, cur = NET.setup() || {}, firstRender = true;
+
+    // الخلفية: توهجات ونجوم (نفس buildFx بالمافيا وروليت الإقصاء)
+    (function () {
+        var html = '<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>';
+        for (var i = 0; i < 90; i++) { var s = i % 9 ? 1.5 : 3; html += '<span class="st" style="left:' + (Math.random() * 100).toFixed(2) + '%;top:' + (Math.random() * 100).toFixed(2) + '%;width:' + s + 'px;height:' + s + 'px;background:rgba(255,255,255,' + (0.12 + Math.random() * 0.23).toFixed(2) + ')"></span>'; }
+        document.querySelector('.fx').innerHTML = html;
+    })();
+
+    // مخطط الإعدادات من الخادم (هو المرجع للحدود والقيم الافتراضية)
+    var net = NET.connect(function (m) {
+        if (m.t !== 'schema') return;
+        schema = m.schema;
+        schema.forEach(function (g) { g.f.forEach(function (f) { if (cur[f.k] === undefined) cur[f.k] = f.d; }); });
+        render(); $('goBtn').disabled = false;
+    }, function () { net.send({ t: 'schema' }); });
+
+    function field(k) { var r = null; schema.forEach(function (g) { g.f.forEach(function (f) { if (f.k === k) r = f; }); }); return r; }
+    // أقل حجم للغرفة 4 (عدد برا السالفة والجولات والتلميحات تنختار من اللوبي بعد ما يدخل اللاعبين)
+    function minPlayers() { return 4; }
+
+    function control(f) {
+        if (f.t === 'text') return '<input class="tin" type="text" maxlength="' + (f.max || 16) + '" placeholder="' + esc(f.ph || '') + '" value="' + esc(cur[f.k] || '') + '" data-tk="' + f.k + '" aria-label="' + esc(f.n) + '" autocomplete="off" spellcheck="false">';
+        if (f.t === 'bool') return '<button type="button" class="toggle' + (cur[f.k] ? ' on' : '') + '" role="switch" aria-checked="' + !!cur[f.k] + '" aria-label="' + esc(f.n) + '" data-k="' + f.k + '"><span></span></button>';
+        if (f.t === 'pick') return '<div class="pills" role="radiogroup" aria-label="' + esc(f.n) + '">' + f.o.map(function (o) {
+            return '<button type="button" role="radio" aria-checked="' + (String(cur[f.k]) === String(o.v)) + '" class="' + (String(cur[f.k]) === String(o.v) ? 'on' : '') + '" data-k="' + f.k + '" data-v="' + esc(o.v) + '">' + esc(o.n) + '</button>';
+        }).join('') + '</div>';
+        // عدّاد: − و +، والرقم نفسه خانة يقدر يكتب فيها (type) — يتصحّح للحدود لما يطلع منها
+        var mid = f.type
+            ? '<input class="num" type="text" inputmode="numeric" maxlength="3" value="' + cur[f.k] + '" data-nk="' + f.k + '" aria-label="' + esc(f.n) + '">'
+            : '<output>' + cur[f.k] + (f.u ? ' ' + f.u : '') + '</output>';
+        // عند الحد (مثلاً 3 برا السالفة) الزر ينطفي عشان يبان إنه الحد الأعلى
+        return '<div class="stepper"><button type="button" data-k="' + f.k + '" data-d="-1" aria-label="إنقاص"' + (cur[f.k] <= f.min ? ' disabled' : '') + '>−</button>' + mid + '<button type="button" data-k="' + f.k + '" data-d="1" aria-label="زيادة"' + (cur[f.k] >= f.max ? ' disabled title="الحد الأعلى ' + f.max + '"' : '') + '>+</button></div>';
+    }
+    // الوصف تحت العنوان (الرسومات على «تلقائي» تعرض المستوى اللي اختاره النظام لهالجهاز)
+    function desc(f) {
+        if (f.k === 'gfx' && cur.gfx === 'auto' && window.OCGfx) return 'تلقائي: النظام اختار لجهازك <span class="gfx-auto">' + OCGfx.NAMES[OCGfx.detect()] + '</span>';
+        if (f.k === 'gfx') return 'ثابت على «' + OCGfx.NAMES[cur.gfx] + '» مهما كان جهازك';
+        return f.desc ? esc(f.desc) : '';
+    }
+    function row(f) {
+        var d = desc(f);
+        return '<div class="row"><span class="lbl"><b>' + esc(f.n) + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span>' + control(f) + '</div>';
+    }
+    function render() {
+        var html = '', anim = firstRender ? ' anim' : ''; firstRender = false;
+        schema.forEach(function (g, gi) {
+            html += '<section class="sec' + anim + '" style="animation-delay:' + gi * 0.06 + 's"><div class="sec-h"><span class="sec-n">' + (gi + 1) + '</span><span class="sec-t">' + esc(g.n) + '</span></div>' + g.f.map(function (f, i) { return (i ? '<span class="rdiv"></span>' : '') + row(f); }).join('') + '</section>';
+        });
+        $('sections').innerHTML = html;
+    }
+    function clampNum(f, v) { v = Math.round(Number(v)); if (!isFinite(v)) v = cur[f.k]; return Math.max(f.min, Math.min(f.max, v)); }
+    function fixRoom() { cur.maxPlayers = Math.max(cur.maxPlayers, minPlayers(cur)); }
+
+    $('sections').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-k]'); if (!b || !schema) return;
+        var k = b.getAttribute('data-k'), f = field(k);
+        if (f.t === 'bool') cur[k] = !cur[k];
+        else if (f.t === 'pick') { var hit = f.o.filter(function (o) { return String(o.v) === b.getAttribute('data-v'); })[0]; if (hit) cur[k] = hit.v; }
+        else cur[k] = clampNum(f, cur[k] + f.step * Number(b.getAttribute('data-d')));
+        fixRoom(); NET.setup(cur); render();
+    });
+    // خانة النص والرقم: تتحفظ مع الكتابة بدون إعادة رسم (عشان ما يطير المؤشر)
+    $('sections').addEventListener('input', function (e) {
+        var t = e.target, k = t.getAttribute('data-tk');
+        if (k) { cur[k] = t.value; NET.setup(cur); return; }
+        k = t.getAttribute('data-nk'); if (!k) return;
+        t.value = t.value.replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }).replace(/\D/g, '').slice(0, 3);
+        var f = field(k), v = Number(t.value);
+        if (t.value && v >= f.min && v <= f.max) { cur[k] = v; fixRoom(); NET.setup(cur); }
+    });
+    $('sections').addEventListener('change', function (e) {
+        var t = e.target, k = t.getAttribute('data-tk');
+        if (k) { cur[k] = t.value.trim(); NET.setup(cur); return render(); }
+        k = t.getAttribute('data-nk'); if (!k) return;
+        cur[k] = clampNum(field(k), t.value || cur[k]); fixRoom(); NET.setup(cur); render();
+    });
+    $('sections').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('input')) e.target.blur(); });
+
+    $('goBtn').onclick = function () {
+        var t = document.querySelector('[data-tk]'); if (t) cur[t.getAttribute('data-tk')] = t.value.trim();
+        var n = document.querySelector('[data-nk]'); if (n) { cur[n.getAttribute('data-nk')] = clampNum(field(n.getAttribute('data-nk')), n.value || cur.maxPlayers); fixRoom(); }
+        NET.setup(cur); location.href = 'game.html';
+    };
+    $('exitBtn').onclick = function () { $('exitOv').classList.add('on'); };
+    $('exitOv').addEventListener('click', function (e) { if (e.target === this || e.target.closest('[data-close]')) this.classList.remove('on'); });
+    // التحكم عن بعد (js/agp-remote-control.js): نفس صفوف الشاشة (مخطط الخادم) تتغيّر من الجوال وتنحفظ فوراً، و«الدخول للوبي» والخروج
+    (function attachRemote() {
+        var RC = window.AymanGamesPlatform && window.AymanGamesPlatform.remoteControl; if (!RC || !RC.attach) return;
+        var base = [
+            { names: ['اللوبي', 'ابدأ', 'ابدا'], label: 'الدخول للوبي', tone: 'primary', icon: '▶', run: function () { if ($('goBtn').disabled) return { ok: false, msg: 'لحظة — الإعدادات تتحمّل' }; $('goBtn').click(); return 'جارٍ فتح اللوبي'; } },
+            { names: ['خروج'], label: 'خروج', tone: 'danger', confirm: 'تطلع لمكتبة الألعاب؟', run: function () { $('exitYes').click(); return 'خروج'; } }
+        ];
+        var rc = RC.attach({ game: 'out-of-coverage', page: 'الإعدادات', status: function () { return schema ? 'الحد الأقصى ' + cur.maxPlayers + ' لاعب · الدخول بالباركود أو رقم الغرفة' : 'جاري تحميل الإعدادات…'; }, commands: base });
+        var built = false;
+        setInterval(function () {
+            if (built || !schema || !rc.setCommands) return; built = true;
+            var rows = [];
+            schema.forEach(function (g) { g.f.forEach(function (f) {
+                var r = { key: f.k, label: f.n, section: g.n, hint: f.k === 'gfx' ? '' : (f.desc || '') };
+                if (f.t === 'text') { r.type = 'text'; r.placeholder = f.ph || ''; }
+                else if (f.t === 'bool') r.type = 'toggle';
+                else if (f.t === 'pick') { r.type = 'choice'; r.options = f.o.map(function (o) { return String(o.n); }); }
+                else { r.type = 'number'; r.min = f.min; r.max = f.max; r.step = f.step; }
+                rows.push(r);
+            }); });
+            rc.setCommands(base.concat(RC.matchSettings(rows, {
+                get: function (k) { var f = field(k); if (f.t === 'pick') { for (var i = 0; i < f.o.length; i++) if (String(f.o[i].v) === String(cur[k])) return i; return null; } return cur[k]; },
+                set: function (k, v) { var f = field(k);
+                    if (f.t === 'text') cur[k] = String(v).slice(0, f.max || 16);
+                    else if (f.t === 'pick') cur[k] = f.o[v].v;
+                    else if (f.t === 'bool') cur[k] = !!v;
+                    else cur[k] = clampNum(f, v);
+                    fixRoom(); NET.setup(cur); render(); }
+            })));
+        }, 500);
+    })();
+    $('exitYes').onclick = function () {
+        var h = NET.hostSession();
+        if (h) { net.send({ t: 'host', code: h.code, token: h.token }); net.send({ t: 'close' }); NET.hostSession(null); }
+        setTimeout(function () { location.href = '../../games.html'; }, 200);
+    };
+})();
+</script>
+</body>
+</html>
