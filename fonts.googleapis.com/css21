@@ -1,0 +1,23 @@
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: block;
+  src: url(https://fonts.gstatic.com/l/font?kit=sykd-zNym6YjUruM-QrEh7-nyTnjDwKNJ_190FjpZIvLgyidOK7BDB_QddXukopNJle9m5lsnwK60nSg704fgEPt3wLb25rIc-qqrNyXZBAY8AUMMLOZaAlRyHRGYIA1a5ZuzfL4RFUMDzNrIfkw0_vQYze-yMbtNERmJSLzc3UkjaMxr17ElzRnuLwp-0X0mV-1_uZGHcMke8jUEWSV&skey=70ddea8fe54d532e&v=v392) format('woff2');
+}
+
+.material-symbols-rounded {
+  font-family: 'Material Symbols Rounded';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
