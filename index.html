@@ -266,13 +266,12 @@
       <div class="nav-actions" id="guestActions">
         <button class="btn-ghost btn-sm" onclick="openAuthModal('login')">تسجيل الدخول</button>
         <button class="btn-primary btn-sm" onclick="openAuthModal('register')">ابدأ أسبوع مجاني</button>
-        <button class="btn-ghost btn-sm" onclick="openAdminModal()" title="إدارة المستخدمين">إدارة المستخدمين</button>
       </div>
 
       <div class="nav-actions hidden" id="userActions">
         <span class="badge trial" id="navTrialBadge">تجربة مجانية</span>
         <span id="navUserName" style="font-weight:800;font-size:0.9rem;"></span>
-        <button class="btn-ghost btn-sm" onclick="openAdminModal()">لوحة المستخدمين</button>
+        <button class="btn-ghost btn-sm hidden" id="adminPanelBtn" onclick="openAdminModal()">إدارة المستخدمين</button>
         <button class="btn-danger btn-sm" onclick="logout()">خروج</button>
       </div>
     </div>
@@ -456,6 +455,8 @@
     const STORAGE_USERS_KEY = "skoon_live_users_v1";
     const STORAGE_SESSION_KEY = "skoon_live_session_v1";
     const TRIAL_DAYS = 7;
+    const ADMIN_USERNAME = "keyo.27";
+    const ADMIN_PASSWORD = "Max1155xd";
 
     const GAMES = [
       { id: "fruit-roulette", name: "روليت الفواكه", icon: "🍓", desc: "تحدي عجلة الفواكه السريع مع مشاركة المتابعين في التعليقات." },
@@ -503,6 +504,34 @@
       return user && user.active && new Date(user.expiresAt).getTime() > Date.now();
     }
 
+    function isAdmin(user) {
+      return Boolean(user && (user.role === "admin" || user.isAdmin === true));
+    }
+
+    function ensureAdminUser() {
+      const users = getUsers();
+      const idx = users.findIndex(u => u.username.toLowerCase() === ADMIN_USERNAME.toLowerCase());
+      const now = Date.now();
+      const farFuture = new Date(now + 3650 * 86400000).toISOString();
+      if (idx === -1) {
+        users.push({
+          username: ADMIN_USERNAME,
+          password: ADMIN_PASSWORD,
+          plan: "monthly",
+          role: "admin",
+          active: true,
+          createdAt: new Date(now).toISOString(),
+          expiresAt: farFuture,
+        });
+        saveUsers(users);
+      } else {
+        users[idx].password = ADMIN_PASSWORD;
+        users[idx].role = "admin";
+        users[idx].active = true;
+        saveUsers(users);
+      }
+    }
+
     function handleRegister(e) {
       e.preventDefault();
       const username = document.getElementById("regUsername").value.trim();
@@ -517,6 +546,7 @@
         username,
         password,
         plan: "trial",
+        role: "user",
         active: true,
         createdAt: new Date(now).toISOString(),
         expiresAt: new Date(now + TRIAL_DAYS * 86400000).toISOString(),
@@ -530,6 +560,7 @@
 
     function handleLogin(e) {
       e.preventDefault();
+      ensureAdminUser();
       const username = document.getElementById("loginUsername").value.trim();
       const password = document.getElementById("loginPassword").value;
       const user = getUsers().find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
@@ -550,6 +581,12 @@
     }
 
     function openAdminModal() {
+      const username = getSession();
+      const user = getUsers().find(u => u.username === username);
+      if (!isAdmin(user)) {
+        showToast("هذه الميزة متاحة للمشرفين (الأدمن) فقط.");
+        return;
+      }
       renderUsersTable();
       openModal("adminModal");
     }
@@ -570,6 +607,7 @@
         username,
         password,
         plan,
+        role: "user",
         active: true,
         createdAt: new Date(now).toISOString(),
         expiresAt: new Date(now + days * 86400000).toISOString(),
@@ -684,13 +722,17 @@
       const guestEl = document.getElementById("guestActions");
       const userEl = document.getElementById("userActions");
       const bannerEl = document.getElementById("trialBanner");
+      const adminBtn = document.getElementById("adminPanelBtn");
 
       if (!user) {
         guestEl.classList.remove("hidden");
         userEl.classList.add("hidden");
         bannerEl.classList.add("hidden");
+        if (adminBtn) adminBtn.classList.add("hidden");
         return;
       }
+
+      if (adminBtn) adminBtn.classList.toggle("hidden", !isAdmin(user));
 
       guestEl.classList.add("hidden");
       userEl.classList.remove("hidden");
@@ -713,6 +755,7 @@
         : "تم قفل تشغيل الألعاب تلقائياً. يمكنك التجديد أو التمديد من لوحة إدارة المستخدمين.";
     }
 
+    ensureAdminUser();
     renderGames();
     renderUI();
   </script>
