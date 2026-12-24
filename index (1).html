@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skoon Live | سكون لايف</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <span class="logo-dot"></span>
+      <span class="brand-name">Skoon Live</span>
+    </div>
+    <nav class="nav-links" aria-label="التنقل الرئيسي">
+      <button class="nav-btn active" data-target="home">الرئيسية</button>
+      <button class="nav-btn" data-target="games">الألعاب</button>
+      <button class="nav-btn" data-target="connect">الربط والغرف</button>
+      <button class="nav-btn" data-target="about">عن المنصة</button>
+    </nav>
+    <div class="status-pill" id="connection-status">غير متصل بغرفة</div>
+  </header>
+
+  <main class="container">
+    <section id="home" class="view active">
+      <div class="hero">
+        <h1>مرحبًا بك في <span>Skoon Live</span></h1>
+        <p>منصة تفاعلية خفيفة تجمع بين التنقل السلس، الألعاب السريعة، والربط المباشر بين الغرف والمتصفحات.</p>
+        <div class="hero-actions">
+          <button class="btn primary" data-go="games">استكشف الألعاب</button>
+          <button class="btn secondary" data-go="connect">إنشاء أو الانضمام لغرفة</button>
+        </div>
+      </div>
+      <div class="features-grid">
+        <article class="card">
+          <h3>تنقل تفاعلي</h3>
+          <p>تبديل فوري بين الأقسام بدون إعادة تحميل الصفحة مع دعم روابط Hash.</p>
+        </article>
+        <article class="card">
+          <h3>ألعاب مدمجة</h3>
+          <p>ألعاب جاهزة للعب الفوري مثل إكس-أو (X/O) واختبار سرعة البديهة.</p>
+        </article>
+        <article class="card">
+          <h3>جاهز للربط المباشر</h3>
+          <p>دعم مزامنة فورية بين النوافذ عبر BroadcastChannel وبنية جاهزة لربط WebSocket.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="games" class="view">
+      <h2>الألعاب التفاعلية</h2>
+      <p class="section-subtitle">اختر لعبة للبدء فورًا.</p>
+      <div class="games-layout">
+        <article class="card game-card">
+          <h3>إكس-أو (X / O)</h3>
+          <p id="xo-status">دور اللاعب: X</p>
+          <div class="xo-board" id="xo-board" role="grid" aria-label="لوحة لعبة إكس أو"></div>
+          <button class="btn secondary" id="xo-reset">إعادة اللعب</button>
+        </article>
+
+        <article class="card game-card">
+          <h3>سرعة رد الفعل</h3>
+          <p id="reaction-status">اضغط ابدأ ثم انقر فور تغيّر اللون إلى الأخضر.</p>
+          <button class="reaction-box" id="reaction-box" type="button">ابدأ الاختبار</button>
+          <div class="metric">أفضل زمن: <span id="reaction-best">--</span> مللي ثانية</div>
+        </article>
+      </div>
+    </section>
+
+    <section id="connect" class="view">
+      <h2>الربط والغرف المباشرة</h2>
+      <p class="section-subtitle">أنشئ غرفة أو انضم برمز لمزامنة الحالة والرسائل بين علامات التبويب (ويمكن ربطها لاحقًا بخادم WebSocket).</p>
+      <div class="connect-grid">
+        <article class="card">
+          <h3>إدارة الغرفة</h3>
+          <div class="form-row">
+            <label for="player-name">اسم العرض</label>
+            <input id="player-name" type="text" placeholder="مثال: عمر" />
+          </div>
+          <div class="form-row">
+            <label for="room-code">رمز الغرفة</label>
+            <input id="room-code" type="text" placeholder="مثال: SKOON-101" />
+          </div>
+          <div class="hero-actions">
+            <button class="btn primary" id="create-room">إنشاء غرفة</button>
+            <button class="btn secondary" id="join-room">انضمام</button>
+            <button class="btn danger" id="leave-room">مغادرة</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>سجل التزامن والرسائل</h3>
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+          <div class="chat-input-row">
+            <input id="chat-input" type="text" placeholder="اكتب رسالة سريعة للغرفة..." />
+            <button class="btn primary" id="send-msg">إرسال</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="about" class="view">
+      <h2>عن مشروع Skoon Live</h2>
+      <article class="card">
+        <p>تم إعداد هذا المشروع كبنية أساس نظيفة ومنفصلة الملفات:</p>
+        <ul class="clean-list">
+          <li><strong>index.html</strong>: الهيكل الدلالي وأقسام التطبيق.</li>
+          <li><strong>styles.css</strong>: التصميم المتجاوب ودعم RTL.</li>
+          <li><strong>app.js</strong>: منطق التنقل التفاعلي، الألعاب، والمزامنة والربط.</li>
+          <li><strong>README.md</strong>: إرشادات التشغيل والتطوير.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Skoon Live © 2026</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
