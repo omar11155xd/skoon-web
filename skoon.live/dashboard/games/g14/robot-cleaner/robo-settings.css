@@ -1,0 +1,144 @@
+/* روبوت التنظيف — شاشة الإعدادات: النافذة داخل اللعبة (.rs) وصفحة الإعدادات الأساسية (.rs-page) */
+  .rs { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 16px; background: rgba(6,8,12,.62); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); direction: rtl; }
+  .rs[hidden] { display: none; }
+  .rs-card { position: relative; width: min(640px, 100%); max-height: calc(100dvh - 32px); overflow: auto; overscroll-behavior: contain; padding: 20px 20px 0; border-radius: 20px; background: linear-gradient(180deg, rgba(26,30,38,.97), rgba(16,18,24,.97)); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 24px 60px rgba(0,0,0,.55); color: #fff; }
+  .rs-head { position: relative; padding-left: 40px; margin-bottom: 6px; }
+  .rs-head h2 { margin: 0; font-size: 22px; }
+  .rs-head p { margin: 4px 0 0; color: rgba(255,255,255,.6); font-size: 13px; }
+  .rs-x { position: absolute; top: 0; left: 0; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; font: inherit; font-size: 15px; cursor: pointer; }
+  .rs-sec { margin-top: 16px; }
+  .rs-sec h3 { margin: 0 0 8px; font-size: 15px; color: var(--agp-accent); }
+  .rs-sec.bad h3 { color: #ff4a3d; } .rs-sec.good h3 { color: #35f08a; }
+  .rs-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 6px; border-radius: 14px; background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.08); }
+  .rs-label { display: flex; align-items: center; gap: 10px; min-width: 0; text-align: right; }
+  .rs-label > b, .rs-label div b { display: block; font-size: 14px; font-weight: 700; }
+  .rs-label small { display: block; color: rgba(255,255,255,.55); font-size: 12px; margin-top: 2px; }
+  .rs-label:empty { display: none; }
+  .rs-row:has(.rs-label:empty) { justify-content: flex-end; }
+  .rs-ctl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-start; direction: ltr; }
+  .rs-sub { margin: -2px 18px 8px 0; padding-right: 10px; border-right: 2px solid rgba(255,255,255,.1); }
+  .rs-num { width: 112px; padding: 7px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.35); color: #fff; font: 700 15px "Rubik", system-ui, sans-serif; text-align: center; }
+  .rs-num:focus, .rs-search:focus { outline: 2px solid var(--agp-accent); outline-offset: 1px; }
+  .rs-sign { font: 800 16px "Rubik", sans-serif; } .rs-sign.bad { color: #ff4a3d; } .rs-sign.good { color: #35f08a; }
+  .rs-all { font-weight: 700; color: #35f08a; padding: 0 6px; direction: rtl; }
+  .rs-pills { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.1); direction: rtl; }
+  .rs-pill, .rs-chip { font: inherit; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 0; background: transparent; color: rgba(255,255,255,.75); cursor: pointer; }
+  .rs-pill.on { background: var(--agp-accent); color: #062a24; }
+  .rs-pill.good.on { background: #35f08a; color: #06301a; } .rs-pill.bad.on { background: #ff4a3d; color: #fff; }
+  .rs-chip { border: 1px solid rgba(255,255,255,.18); padding: 5px 10px; }
+  .rs-chip.on { background: #35f08a; color: #06301a; border-color: transparent; }
+  .rs-icon { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+  .rs-icon:hover, .rs-chip:hover, .rs-x:hover { border-color: var(--agp-accent); }
+  .rs-icon.del:hover { border-color: #ff4a3d; color: #ff4a3d; }
+  .rs-gi { width: 38px; height: 38px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+  .rs-gi.ph { display: inline-grid; place-items: center; font-size: 22px; filter: none; }
+  .rs-toggle { position: relative; display: inline-block; width: 46px; height: 26px; flex: none; cursor: pointer; }
+  .rs-toggle input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .rs-toggle span { position: absolute; inset: 0; border-radius: 999px; background: rgba(255,255,255,.18); transition: background .2s; pointer-events: none; }
+  .rs-toggle span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .rs-toggle input:checked + span { background: var(--agp-accent); }
+  .rs-toggle input:checked + span::after { transform: translateX(20px); }
+  .rs-toggle input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
+  .rs-slider { display: flex; align-items: center; gap: 8px; }
+  .rs-slider input { width: 150px; accent-color: var(--agp-accent); }
+  .rs-slider output { min-width: 42px; font: 700 14px "Rubik", sans-serif; text-align: center; }
+  .rs-empty { margin: 6px 0; color: rgba(255,255,255,.5); font-size: 13px; text-align: center; }
+  .rs-btn { font: inherit; font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: #fff; cursor: pointer; }
+  .rs-btn.add { width: 100%; border-style: dashed; margin-top: 2px; }
+  .rs-btn.add.bad:hover { border-color: #ff4a3d; color: #ff4a3d; } .rs-btn.add.good:hover { border-color: #35f08a; color: #35f08a; }
+  .rs-btn.main { background: var(--agp-accent); color: #062a24; border-color: transparent; padding: 11px 28px; font-size: 16px; }
+  .rs-btn.ghost:hover { border-color: var(--agp-accent); }
+  .rs-foot { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 18px -20px 0; padding: 12px 20px; background: rgba(16,18,24,.96); border-top: 1px solid rgba(255,255,255,.1); }
+  .rs-pick { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; padding: 16px; background: rgba(0,0,0,.55); }
+  .rs-pick-box { width: min(620px, 100%); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; background: #161a22; border: 1px solid rgba(255,255,255,.14); }
+  .rs-pick-head { position: relative; display: flex; justify-content: space-between; align-items: center; min-height: 34px; }
+  .rs-pick-head .rs-x { position: static; }
+  .rs-search { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(0,0,0,.35); color: #fff; font: inherit; font-size: 14px; }
+  .rs-pick-grid { overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .rs-pick-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); color: #fff; font: inherit; cursor: pointer; }
+  .rs-pick-item:hover { border-color: var(--agp-accent); }
+  .rs-pick-item.have { opacity: .55; }
+  .rs-pick-item img, .rs-pick-item .rs-gi { width: 48px; height: 48px; object-fit: contain; }
+  .rs-pick-item b { font-size: 12px; font-weight: 700; text-align: center; line-height: 1.3; }
+  .rs-pick-item small { font-size: 11px; color: rgba(255,255,255,.55); }
+  @media (max-width: 640px) { .rs { padding: 8px; } .rs-card { padding: 14px 12px 0; } .rs-row { flex-wrap: wrap; padding: 8px 10px; } .rs-ctl { flex: 1 1 auto; } .rs-num { width: 108px; font-size: 14px; padding: 7px 6px; } .rs-foot { margin: 14px -12px 0; padding: 10px 12px; } .rs-slider input { width: 120px; } }
+
+/* ---------------- صفحة الإعدادات الأساسية (index.html): تنسيق روليت الإقصاء ---------------- */
+.rs-page { direction: rtl; }
+.rs-page .rs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: clamp(12px,1.4vw,18px); align-items: stretch; }
+.rs-page .rs-sec { margin: 0; display: flex; flex-direction: column; padding: clamp(16px,1.6vw,22px) clamp(18px,1.8vw,26px); border-radius: 24px; background: rgba(18,16,26,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.08); box-shadow: 0 20px 60px rgba(0,0,0,.3); animation: rsRise .45s ease both; }
+.rs-page .rs-sec.full { grid-column: 1 / -1; }
+.rs-page .rs-sec:nth-child(2) { animation-delay: .07s; } .rs-page .rs-sec:nth-child(3) { animation-delay: .14s; } .rs-page .rs-sec:nth-child(4) { animation-delay: .21s; } .rs-page .rs-sec:nth-child(5) { animation-delay: .28s; } .rs-page .rs-sec:nth-child(6) { animation-delay: .35s; }
+.rs-page .rs-grid.rs-still .rs-sec { animation: none; }
+@keyframes rsRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rs-page .rs-sec h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.06); font: 700 clamp(15px,1.2vw,17px) "IBM Plex Sans Arabic"; color: #f4f2f8; }
+.rs-page .rs-sec.bad h3, .rs-page .rs-sec.good h3 { color: #f4f2f8; }
+.rs-n { width: 30px; height: 30px; flex: none; border-radius: 999px; display: grid; place-items: center; background: rgba(46,230,197,.14); color: #8ff5e0; font: 700 13px "IBM Plex Sans Arabic"; }
+.rs-page .rs-sec.bad .rs-n { background: rgba(255,74,61,.14); color: #ff8a80; } .rs-page .rs-sec.good .rs-n { background: rgba(53,240,138,.14); color: #7ff5b3; }
+.rs-page .rs-row { min-height: 52px; margin: 0; padding: 8px 0; border-radius: 0; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.rs-page .rs-row:last-of-type { border-bottom: 0; }
+.rs-page .rs-label > b, .rs-page .rs-label div b { font: 600 clamp(14px,1.1vw,16px) "IBM Plex Sans Arabic"; color: #e7e3ef; }
+.rs-page .rs-label small { font: 500 13px/1.55 "IBM Plex Sans Arabic"; color: #8a8596; }
+.rs-page .rs-pills { gap: 3px; padding: 3px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07); }
+.rs-page .rs-pill { height: 34px; padding: 0 14px; font: 600 13px "IBM Plex Sans Arabic"; color: #a8a3b5; transition: all .25s; }
+.rs-page .rs-pill.on { background: linear-gradient(90deg, var(--acc2, #22b8d8), var(--agp-accent)); color: #04221d; box-shadow: 0 6px 20px rgba(46,230,197,.35); }
+.rs-page .rs-pill.good.on { background: linear-gradient(90deg, #16a34a, #35f08a); color: #04230f; box-shadow: 0 6px 20px rgba(53,240,138,.3); }
+.rs-page .rs-pill.bad.on { background: linear-gradient(90deg, #dc2626, #ff4a3d); color: #fff; box-shadow: 0 6px 20px rgba(239,68,68,.3); }
+.rs-page .rs-num { height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.035); color: #d9fbf4; font: 700 16px "Rubik", "IBM Plex Sans Arabic", sans-serif; }
+.rs-page .rs-icon, .rs-page .rs-chip { border-color: rgba(255,255,255,.1); background: rgba(255,255,255,.035); }
+.rs-page .rs-toggle { width: 52px; height: 30px; }
+.rs-page .rs-toggle span::after { top: 3px; left: 3px; width: 24px; height: 24px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.rs-page .rs-toggle input:checked + span { background: linear-gradient(90deg, var(--acc2, #22b8d8), var(--agp-accent)); }
+.rs-page .rs-toggle input:checked + span::after { transform: translateX(22px); }
+.rs-page .rs-sub { margin: 0 14px 4px 0; }
+.rs-page .rs-btn.add { margin-top: 10px; border-radius: 999px; }
+/* اختيار الماب */
+.rs-maps { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 180px)); gap: clamp(10px,1.2vw,14px); padding-top: 12px; }
+.rs-map { display: flex; flex-direction: column; gap: 10px; padding: 8px 8px 12px; border-radius: 20px; border: 1.5px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); color: inherit; font: inherit; text-align: right; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+button.rs-map:hover { transform: translateY(-2px); border-color: rgba(46,230,197,.5); }
+.rs-map.on { border-color: var(--agp-accent); box-shadow: 0 0 0 3px rgba(46,230,197,.18), 0 14px 40px rgba(46,230,197,.18); background: rgba(46,230,197,.06); }
+.rs-map-img { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #111; }
+.rs-map-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rs-map-check { position: absolute; top: 8px; left: 8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--agp-accent); color: #04221d; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+.rs-map-tx { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.rs-map-tx b { font: 700 15px "IBM Plex Sans Arabic"; color: #f4f2f8; }
+.rs-map-tx small { font: 500 12px/1.5 "IBM Plex Sans Arabic"; color: #8a8596; }
+.rs-map.soon { cursor: default; }
+.rs-map.soon .rs-map-img { background: linear-gradient(135deg, #1d2a3a, #0e1118); }
+.rs-map.soon0 .rs-map-img { background: radial-gradient(80% 70% at 30% 30%, #3b2a64, #0f0c1a); }
+.rs-map.soon1 .rs-map-img { background: radial-gradient(80% 70% at 70% 35%, #1f4f3f, #0a1310); }
+.rs-map.soon2 .rs-map-img { background: radial-gradient(80% 70% at 40% 60%, #5a3216, #140b06); }
+.rs-map.soon .rs-map-img::before { content: ''; position: absolute; inset: -20%; background: repeating-linear-gradient(115deg, rgba(255,255,255,.05) 0 14px, transparent 14px 34px); filter: blur(2px); }
+.rs-map-q { position: absolute; inset: 0; display: grid; place-items: center; font: 900 clamp(44px,5vw,72px)/1 "Rubik", sans-serif; color: rgba(255,255,255,.1); filter: blur(1.5px); }
+.rs-lock { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.15); color: rgba(255,255,255,.8); backdrop-filter: blur(4px); }
+.rs-lock svg { width: 22px; height: 22px; }
+.rs-map.soon .rs-map-tx b { color: #a8a3b5; }
+.rs-map { gap: 8px; padding: 6px 6px 10px; border-radius: 16px; } .rs-map-img { border-radius: 11px; }
+.rs-map-q { font-size: clamp(34px,3.6vw,52px); } .rs-lock { width: 38px; height: 38px; } .rs-lock svg { width: 18px; height: 18px; }
+.rs-map-tx b { font-size: 14px; } .rs-map-tx small { font-size: 11px; }
+/* زر البداية أسفل الصفحة */
+.rs-pagefoot { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rs-pagefoot .rs-btn.main { width: 100%; max-width: 400px; height: clamp(52px,6.5vh,62px); border: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(90deg, var(--acc2, #22b8d8), var(--agp-accent)); color: #04221d; font: 700 clamp(17px,1.6vw,20px) "IBM Plex Sans Arabic"; box-shadow: 0 10px 34px rgba(46,230,197,.4), inset 0 1px 0 rgba(255,255,255,.3); }
+.rs-pagefoot .rs-btn.main:hover { filter: brightness(1.08); } .rs-pagefoot .rs-btn.main:active { transform: scale(.97); }
+.rs-pagefoot .rs-btn.main svg { width: 20px; height: 20px; }
+.rs-pagefoot .rs-btn.ghost { padding: 4px 12px; border: 0; background: none; color: #8a8596; font-size: 13px; font-weight: 600; }
+.rs-pagefoot .rs-btn.ghost:hover { color: #fff; }
+@media (max-width: 640px) { .rs-page .rs-sec { padding: 14px; border-radius: 18px; } .rs-page .rs-row { flex-wrap: wrap; } }
+/* إصلاحات الصفحة: العنوان فوق والوصف تحته، مجموعات الأزرار تلتف بشكل مرتب، زر «الكل» المفعّل */
+.rs-page .rs-row:not(.rs-gift) .rs-label { flex-direction: column; align-items: flex-start; gap: 3px; flex: 1 1 180px; }
+.rs-page .rs-row:not(.rs-gift) .rs-label small { margin: 0; }
+.rs-page .rs-pills { border-radius: 18px; justify-content: flex-start; }
+.rs-page .rs-chip.on { background: #35f08a; color: #06301a; border-color: transparent; }
+/* الشرح التعليمي لأول مرة (الإعدادات واللعبة) */
+.rt { position: fixed; inset: 0; z-index: 100; direction: rtl; }
+.rt-hole { position: fixed; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(6,8,12,.66); outline: 2px solid var(--agp-accent); transition: left .25s, top .25s, width .25s, height .25s; pointer-events: none; }
+.rt-card { position: fixed; width: min(320px, calc(100vw - 16px)); padding: 14px 16px 12px; border-radius: 18px; background: rgba(20,24,30,.97); border: 1px solid rgba(255,255,255,.15); box-shadow: 0 18px 50px rgba(0,0,0,.55); color: #fff; text-align: right; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; transition: left .25s, top .25s; }
+.rt-n { display: block; font: 800 12px "Rubik", sans-serif; color: var(--agp-accent); }
+.rt-t { display: block; margin: 4px 0; font-size: 17px; font-weight: 700; }
+.rt-p { margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: #c9d0da; }
+.rt-skip { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #c9d0da; cursor: pointer; }
+.rt-skip input { width: 16px; height: 16px; margin: 0; accent-color: var(--agp-accent); }
+.rt-acts { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.rt-acts button { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 18px; border-radius: 999px; cursor: pointer; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.06); color: #fff; }
+.rt-acts .rt-next { background: var(--agp-accent); color: #062a24; border-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .rt-hole, .rt-card { transition: none; } }

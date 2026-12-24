@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أنا الذيب باكلكم — ألعاب أيمن</title>
+<link rel="icon" href="../../favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<!-- نموذج تجربة: لاعبين وهميين، بدون ربط بث ولا طريقة دخول. المنطق بـ wolf-game.js -->
+<link rel="stylesheet" href="../../css/agp-settings-screen.css">
+<script src="../../js/agp-settings-theme.js"></script>
+<link rel="stylesheet" href="wolf.css">
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }</script>
+</head>
+<body data-phase="load">
+<div id="stage" data-view="ext"></div>
+<div class="vig"></div><i class="lb top"></i><i class="lb bot"></i>
+<div id="split" aria-hidden="true"></div>
+
+<div id="load">الذيب جاي في الطريق…</div>
+
+<!-- شاشة الإعدادات: نفس تنسيق وألوان روليت الإقصاء (css/agp-settings-screen.css) -->
+<div id="menu" dir="rtl" class="agps wolf-scr">
+  <div class="agps-fx" aria-hidden="true"></div>
+  <header class="agps-head">
+    <div class="agps-head-start">
+      <button type="button" class="agps-hbtn agps-exit" data-exit aria-label="خروج"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span class="agps-exit-txt">خروج</span></button>
+      <h1 class="agps-title">أنا الذيب باكلكم</h1>
+    </div>
+    <div class="agps-logo"><img src="../../logo.png" alt=""></div>
+    <div class="agps-head-end">
+      <span class="agps-live" id="live" style="background:rgba(248,113,113,.06);border-color:rgba(248,113,113,.28);color:#f87171"><span class="agps-live-dot" style="background:#f87171"></span><span class="agps-live-txt">غير متصل بالبث</span></span>
+      <a class="agps-golive" id="golive" href="../../games.html"><span class="agps-long">ابدأ البث ونتصل تلقائياً</span><span class="agps-short">ابدأ البث</span></a>
+      <button type="button" class="agps-hbtn agps-theme" data-agps-theme-toggle aria-label="الوضع الفاتح والغامق" title="الوضع الفاتح والغامق"><svg class="agps-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="agps-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+    </div>
+  </header>
+  <main class="agps-main">
+    <div class="agps-page">
+      <div class="agps-body"><div class="agps-grid" id="sets"></div></div>
+      <div class="agps-actions"><button type="button" class="agps-start" id="toLobby">الدخول للوبي<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button></div>
+    </div>
+  </main>
+</div>
+
+<!-- اللوبي: نفس لوبي روليت الإقصاء (درجة ثابتة، بدون زر الوضع) -->
+<div id="lobby" dir="rtl" class="agps wolf-scr">
+  <div class="agps-fx" aria-hidden="true"></div>
+  <header class="agps-head">
+    <div class="agps-head-start">
+      <button type="button" class="agps-hbtn agps-exit" data-back aria-label="رجوع للإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span class="agps-exit-txt">خروج</span></button>
+    </div>
+    <div class="agps-logo"><img src="../../logo.png" alt=""></div>
+    <div class="agps-head-end"></div>
+  </header>
+  <main class="agps-main">
+    <div class="agps-page" style="max-width:1560px">
+      <div class="agps-body" style="display:flex;flex-direction:column;padding-top:clamp(14px,2.2vh,24px)">
+        <div class="agps-grid" style="flex:1;align-items:stretch">
+          <section class="agps-card lob-card">
+            <span class="lob-halo"></span>
+            <div class="agps-card-head">
+              <span class="agps-card-ico" data-t="الدخول" aria-hidden="true"></span><h1 class="agps-card-title lob-title">أنا الذيب باكلكم</h1>
+              <span class="lob-count"><b id="lCount">0</b><span>/ <span id="lMax">24</span> لاعب</span></span>
+            </div>
+            <div class="agps-row">
+              <div class="agps-label"><span class="agps-dot lob-dot"></span><div class="agps-label-text"><span class="agps-name">كلمة الدخول</span><span class="agps-hint">يكتبها المشاهد بالشات عشان يدخل</span></div></div>
+              <span class="lob-kw" id="lKey">ذيب</span>
+            </div>
+            <div class="lob-players">
+              <div class="lob-empty" id="lEmpty">بانتظار انضمام اللاعبين…</div>
+              <div class="lob-grid" id="lList"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="agps-actions" style="margin-top:0;padding-top:clamp(10px,1.6vh,16px)">
+        <button type="button" class="agps-start" id="start">ابدأ المباراة<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- هيدر شاشة اللعب: خروج وكتم يمين، الشعار بالنص، الجولة واللي باقين وحالة البث يسار -->
+<header id="ghead">
+    <div class="gh-start">
+        <button type="button" id="exit" class="gh-btn gh-exit" title="الرجوع للإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>خروج</span></button>
+        <button type="button" id="fsBtn" class="gh-btn gh-ico" aria-pressed="false" aria-label="ملء الشاشة" title="ملء الشاشة (F)" hidden><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+        <button type="button" id="setBtn" class="gh-btn gh-ico" aria-label="الإعدادات" title="الإعدادات" aria-haspopup="dialog" aria-controls="setScr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        <button type="button" id="pauseBtn" class="gh-btn gh-ico" aria-pressed="false" aria-label="إيقاف مؤقت" title="إيقاف مؤقت (P)"><svg class="on" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg><svg class="off" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4a1 1 0 0 0 1.5.86l11.2-7.2a1 1 0 0 0 0-1.72L9.5 3.94A1 1 0 0 0 8 4.8z"/></svg></button>
+        <div class="gh-vol">
+            <button type="button" id="mute" class="gh-btn gh-ico" aria-label="مستوى الصوت" title="مستوى الصوت" aria-haspopup="true" aria-expanded="false" aria-controls="volPop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"></path><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path><path class="off" d="m23 9-6 6M17 9l6 6"></path></svg></button>
+            <div class="vol-pop" id="volPop" hidden dir="rtl"><span class="vl">الصوت</span><input type="range" id="vol" min="0" max="100" step="5" value="50" aria-label="مستوى الصوت"><output id="volV">50</output></div>
+        </div>
+        <!-- الدخول التلقائي: اللي يكتب كلمة الدخول بنص المباراة يدخل (يطلع وقت اختيار الألوان) -->
+        <div class="gh-auto" id="ghAuto" data-on="0">
+            <span class="gh-auto-l">دخول تلقائي</span>
+            <button type="button" id="autoSw" class="gh-sw" role="switch" aria-checked="false" aria-label="الدخول التلقائي بنص المباراة" title="اللي يكتب كلمة الدخول بنص المباراة يدخل"><i></i></button>
+            <span class="gh-key">اكتب <b id="ghKey">ذيب</b></span>
+            <span class="gh-lock">الدخول مقفّل</span>
+        </div>
+    </div>
+    <div class="gh-mid"><img src="../../logo.png" alt="ألعاب أيمن"></div>
+    <div class="gh-end" id="hud">
+        <span class="gh-live" id="glive" data-s="off" title="غير متصل بالبث"><i></i><span>البث</span></span>
+        <div class="stat"><small>الجولة</small><b id="round">1</b></div><div class="stat"><small>باقي</small><b id="alive">12</b></div>
+    </div>
+</header>
+<!-- إعدادات داخل اللعبة: نفس خيارات الشاشة الأساسية (#sets ينتقل لهنا وهي مفتوحة)، واللعبة توقف لين يرجع -->
+<div id="setScr" dir="rtl" class="agps" hidden role="dialog" aria-modal="true" aria-labelledby="setT">
+  <header class="agps-head"><div class="agps-head-start"><h1 class="agps-title" id="setT">الإعدادات</h1></div><div class="agps-logo"><img src="../../logo.png" alt=""></div><div class="agps-head-end"><button type="button" class="agps-hbtn" id="setX" aria-label="رجوع للعبة" title="رجوع للعبة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
+  <main class="agps-main"><div class="agps-page"><p class="set-note">اللعبة متوقفة وأنت هنا. التعديل يتطبّق على طول (وقت الاختيار من الجولة الجاية).</p><div class="agps-body" id="setBody"></div><div class="agps-actions"><button type="button" class="agps-start" id="setGo">▶ رجوع للعبة</button></div></div></main>
+</div>
+<div id="pauseScr" hidden role="dialog" aria-modal="true" aria-labelledby="pzT"><div class="pz-box"><div class="pz-ico" aria-hidden="true">⏸</div><h2 id="pzT">اللعبة متوقفة</h2><p>كل شي واقف لين ترجع: الوقت والمطاردة والأغنية</p><button type="button" id="pzGo">▶ استئناف</button></div></div>
+<div id="notice" role="status" aria-live="assertive"></div>
+<div id="out" aria-live="polite"></div>
+<div id="chat"></div>
+
+<section id="board">
+    <div class="bh"><b>اختر لونك</b><span>اكتب رقمه بالشات</span><em id="picked">0 / 12</em><strong id="clock">15</strong></div>
+    <div class="tb"><i id="timebar"></i></div>
+    <div id="tiles"></div>
+</section>
+
+<button type="button" id="skip" hidden>تخطي الأغنية ⏭</button>
+<section id="wolfpick" hidden><div class="bh"><b>اختر اللون يا ذيب</b><span>اضغط على اللون أو اكتب رقمه</span></div><div id="wpTiles"></div></section>
+
+<section id="race"><div id="lanes"></div></section>
+<button type="button" id="boost" hidden aria-label="انطلاقة الذيب"><b>⚡ انطلاقة</b><small>زر المسافة</small><span class="bn"></span></button>
+<!-- لوحة التكبيس للبث: «كبّس!» وكرت لكل لاعب يركض بصف واحد (صورته واسمه وعدّاد تكبيسه يزيد، وشريط قوة تكبيسه: أخضر = يكفي للهروب) -->
+<div id="tapLive" hidden aria-live="off"><b class="tl-h">كبّس! 👆</b><div id="tlRow"></div></div>
+<button type="button" id="tap" hidden><b>كبّس!</b><small>اضغط بسرعة أو زر المسافة</small><span class="pw"><i id="power"></i></span></button>
+
+<div id="sub" class="sub"></div>
+<div id="big" class="big"></div>
+<div id="winner"></div>
+<!-- شرح اللعبة: بعد اللوبي وقبل أول جولة (sceneIntro بـwolf-game.js) — تبقى لين يسكّرها المذيع بالزر، وبعدها عد 3-2-1 -->
+<div id="howto" hidden dir="rtl" role="dialog" aria-modal="true" aria-labelledby="htTitle">
+  <div class="ht-box">
+    <span class="ht-chip">قبل ما نبدأ</span>
+    <h2 id="htTitle">طريقة اللعب</h2>
+    <ol id="htSteps"></ol>
+    <div class="ht-foot">
+      <button type="button" id="htGo">فهمت، يلا نبدأ</button>
+    </div>
+  </div>
+</div>
+<!-- شاشة الفوز (نفس روليت الإقصاء): تطلع بعد الاحتفال بشوي — خلفية سودا شفافة، بطاقة الفايز، والأزرار تحتها -->
+<div id="winscr" hidden dir="rtl" role="dialog" aria-modal="true" aria-labelledby="wsTitle">
+  <div class="ws-in">
+    <h2 id="wsTitle"></h2>
+    <div id="wsCard"></div>
+    <div id="winbar">
+      <button type="button" id="winExit" class="wb-ghost">الخروج</button>
+      <button type="button" id="newMatch" class="wb-main">مباراة جديدة</button>
+      <button type="button" id="again" class="wb-soft">إعادة بنفس اللاعبين</button>
+    </div>
+  </div>
+</div>
+
+<nav id="jump" aria-label="مشاهد التجربة"><button type="button" data-go="pick">الألوان</button><button type="button" data-go="arrive">وصول الذيب</button><button type="button" data-go="song">الأغنية</button><button type="button" data-go="chase">المطاردة</button><button type="button" data-go="win">الفايز</button></nav>
+
+<!-- ربط البث: التعليقات (الدخول واختيار اللون) والتكبيس (الهروب بالمطاردة) -->
+<script src="../../js/agp-core.js"></script>
+<script src="../../js/agp-events.js"></script>
+<script src="../../js/agp-timer-manager.js"></script>
+<script src="../../js/agp-storage-manager.js"></script>
+<script src="../../js/agp-services.js"></script>
+<script src="../../js/agp-stream-connector.js"></script>
+<script src="../../js/agp-keyword-manager.js"></script>
+<script src="../../js/agp-queue-manager.js"></script>
+<script src="../../adapters/agp-tiktok-adapter.js"></script>
+<script src="../../auth/auth-client.js"></script>
+<script src="../../js/agp-stream-overlay.js"></script>
+<script src="../../auth/game-access-guard.js"></script>
+<script src="../../js/agp-live-watch.js"></script>
+<script src="../../js/agp-auto-connect.js"></script>
+<script src="../../js/agp-player-card.js"></script>
+<!-- الدخوليات: مشهد اللاعب اللي عنده دخولية مفعّلة لما يدخل اللوبي بكلمة الدخول -->
+<script src="../../js/agp-entrance.js"></script>
+<!-- بطاقة الفوز المملوكة: تحل محل بطاقة الفايز العادية بشاشة الفوز -->
+<script src="../../js/agp-win-card.js"></script>
+<script src="../mafia/mafia-looks.js"></script>
+<script type="module" src="wolf-game.js"></script>
+</body>
+</html>
