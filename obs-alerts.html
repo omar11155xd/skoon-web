@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skoon Live | تنبيهات OBS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: transparent;
+      font-family: "Cairo", system-ui, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .alert-box {
+      min-width: 340px; max-width: 560px;
+      padding: 20px 28px;
+      border-radius: 20px;
+      background: rgba(12, 16, 28, 0.9);
+      border: 2px solid #7c3aed;
+      box-shadow: 0 0 32px rgba(124, 58, 237, 0.55), 0 12px 28px rgba(0, 0, 0, 0.45);
+      color: #f8fafc;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(24px) scale(0.92);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .alert-box.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .alert-type {
+      font-size: 0.95rem;
+      color: #22d3ee;
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+    .alert-title {
+      font-size: 1.75rem;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .alert-sub {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="alert-box" id="alertBox">
+    <div class="alert-type" id="alertType">🎉 تنبيه جديد</div>
+    <div class="alert-title" id="alertTitle">مرحباً بالمتابع الجديد</div>
+    <div class="alert-sub" id="alertSub">شكراً لدعمك البث</div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const WS_URL = params.get("ws") || "ws://localhost:8080";
+    const DURATION = Number(params.get("duration") || 4500);
+    const SOUND = params.get("sound") !== "0";
+
+    const queue = [];
+    let showing = false;
+
+    function playChime() {
+      if (!SOUND) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (_) {}
+    }
+
+    function nextAlert() {
+      if (showing || queue.length === 0) return;
+      showing = true;
+      const item = queue.shift();
+      document.getElementById("alertType").textContent = item.typeLabel;
+      document.getElementById("alertTitle").textContent = item.title;
+      document.getElementById("alertSub").textContent = item.sub || "";
+      const box = document.getElementById("alertBox");
+      box.classList.add("show");
+      playChime();
+      setTimeout(() => {
+        box.classList.remove("show");
+        setTimeout(() => {
+          showing = false;
+          nextAlert();
+        }, 400);
+      }, DURATION);
+    }
+
+    function enqueue(evt) {
+      if (!evt || !evt.type) return;
+      if (evt.type === "follow") {
+        queue.push({ typeLabel: "✨ متابع جديد", title: evt.user || "مشاهد", sub: "شكراً على المتابعة!" });
+      } else if (evt.type === "gift") {
+        queue.push({ typeLabel: "🎁 هدية جديدة", title: evt.user || "داعم", sub: "أرسل " + (evt.giftName || "هدية") + (evt.count ? " × " + evt.count : "") });
+      } else if (evt.type === "like_milestone") {
+        queue.push({ typeLabel: "❤️ إنجاز إعجابات", title: (evt.count || 0) + " إعجاب!", sub: "شكراً لتفاعلكم الرهيب" });
+      }
+      nextAlert();
+    }
+
+    try {
+      const ws = new WebSocket(WS_URL);
+      ws.onmessage = (m) => {
+        try { enqueue(JSON.parse(m.data)); } catch (_) {}
+      };
+    } catch (_) {}
+
+    if (params.get("test") === "1") {
+      setTimeout(() => enqueue({ type: "follow", user: "عمر" }), 500);
+      setTimeout(() => enqueue({ type: "gift", user: "أحمد", giftName: "وردة 🌹", count: 3 }), 1200);
+    }
+  </script>
+</body>
+</html>
