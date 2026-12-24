@@ -1,0 +1,12 @@
+{
+  "name": "skoon-web",
+  "version": "1.1.0",
+  "type": "module",
+  "main": "tiktok-bridge-updated.js",
+  "scripts": {
+    "start": "node tiktok-bridge-updated.js"
+  },
+  "dependencies": {
+    "tiktok-live-connector": "latest"
+  }
+}
