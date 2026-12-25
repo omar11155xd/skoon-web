@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سكون لايف | Skoon Live</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand-link" aria-label="سكون لايف">
+      <img src="assets/logo.png" alt="سكون لايف" class="logo" height="48">
+    </a>
+    <nav class="nav-actions">
+      <a href="register.html" class="btn btn-primary">ابدأ أسبوع مجاني</a>
+      <a href="login.html" class="btn btn-outline">تسجيل الدخول</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card hero">
+      <span class="badge badge-neutral">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7V3z"/></svg>
+        منصة ألعاب تفاعلية للستريمرز
+      </span>
+      <h1>تفاعل مباشر مع متابعيك عبر غرف الألعاب</h1>
+      <p class="muted">افتح غرفة لعبة، وشارك المتابعين من جوالاتهم أو عبر الشات المباشر.</p>
+      <div class="actions-row">
+        <a href="register.html" class="btn btn-primary">ابدأ أسبوع مجاني</a>
+        <a href="login.html" class="btn btn-outline">تسجيل الدخول</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>البث والغرف المتصلة الآن</h2>
+        <span id="live-count" class="badge badge-neutral">0 متصل</span>
+      </div>
+      <div id="live-streamers" class="live-list">
+        <p class="muted">لا يوجد بث حالياً</p>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <article class="card">
+        <h3>الروليت التفاعلي</h3>
+        <p class="muted">دخول المتابعين بكلمة العب واختيار الفائز من السيرفر.</p>
+        <span class="badge badge-active">متاح</span>
+      </article>
+      <article class="card">
+        <h3>مسابقة الأسئلة</h3>
+        <p class="muted">تحديات سريعة للجمهور أثناء البث.</p>
+        <span class="badge badge-soon">قريباً</span>
+      </article>
+      <article class="card">
+        <h3>قارئ تعليقات تيك توك</h3>
+        <p class="muted">إضافة اختيارية مفصولة عن المنصة لربط أحداث البث.</p>
+        <span class="badge badge-soon">قريباً</span>
+      </article>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
