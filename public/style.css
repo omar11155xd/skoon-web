@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+:root {
+  --bg-dark: #0b0e1a;
+  --card-bg: rgba(255, 255, 255, 0.05);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --accent-purple: #7c3aed;
+  --accent-cyan: #06b6d4;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --danger: #ef4444;
+  --success: #10b981;
+}
+
+* { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+body {
+  margin: 0;
+  direction: rtl;
+  background: radial-gradient(circle at top right, #2e1065 0%, #0b0e1a 45%, #082f49 100%);
+  color: var(--text-main);
+  min-height: 100vh;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+.navbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 24px; background: rgba(11, 14, 26, 0.8);
+  backdrop-filter: blur(12px); border-bottom: 1px solid var(--card-border);
+}
+
+.logo { height: 42px; filter: brightness(1.05); }
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  margin-bottom: 20px;
+}
+
+.btn {
+  display: inline-block; padding: 10px 20px; border-radius: 10px;
+  border: none; cursor: pointer; font-weight: 700; text-decoration: none;
+  background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+  color: #fff; transition: opacity 0.2s;
+}
+.btn:hover { opacity: 0.9; }
+.btn-danger { background: var(--danger); }
+.btn-outline { background: transparent; border: 1px solid var(--accent-cyan); color: var(--accent-cyan); }
+
+input, select, textarea {
+  width: 100%; padding: 12px; border-radius: 10px;
+  border: 1px solid var(--card-border); background: rgba(0,0,0,0.35);
+  color: #fff; margin-bottom: 12px;
+}
+
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.badge-active { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+.badge-inactive { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px; border-bottom: 1px solid var(--card-border); text-align: right; }
