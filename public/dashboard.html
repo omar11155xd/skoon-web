@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>داشبورد الستريمر - سكون لايف</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="navbar">
+    <img src="logo.png" alt="سكون لايف" class="logo" onerror="this.style.display='none'">
+    <div>
+      <span id="welcome-user" style="margin-left:16px;"></span>
+      <button class="btn btn-danger" onclick="logout()">خروج</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="sub-banner" class="card"></div>
+
+    <div class="grid-3">
+      <div class="card"><h3>الجلسات</h3><h2 id="st-sessions">0</h2></div>
+      <div class="card"><h3>أعلى حضور</h3><h2 id="st-peak">0</h2></div>
+      <div class="card"><h3>إجمالي المشاركين</h3><h2 id="st-total">0</h2></div>
+    </div>
+
+    <div class="card">
+      <h3>بيانات تيك توك</h3>
+      <div id="tiktok-info">لم يتم ربط حساب تيك توك بعد.</div>
+      <br>
+      <a href="/auth/tiktok" class="btn btn-outline">ربط / تحديث حساب تيك توك</a>
+    </div>
+
+    <div class="card">
+      <h3>غرف الألعاب</h3>
+      <button class="btn" onclick="createRoom()">+ فتح غرفة روليت جديدة</button>
+      <div id="rooms-list" style="margin-top:16px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>التنبيهات (Alerts) للـ OBS</h3>
+      <p>رابط التنبيهات الخاص (أضفه كمصدر متصفح في OBS):</p>
+      <input type="text" id="obs-url" readonly>
+      <button class="btn btn-outline" onclick="regenKey()">تجديد الرمز</button>
+      <button class="btn" onclick="testAlert()">جرب التنبيه الآن</button>
+    </div>
+  </div>
+
+  <script>
+    async function loadMe() {
+      const res = await fetch('/api/me');
+      if (!res.ok) return location.href = 'login.html';
+      const { user, rooms, stats } = await res.json();
+
+      document.getElementById('welcome-user').textContent = `مرحباً، ${user.username}`;
+      document.getElementById('st-sessions').textContent = stats.total_sessions;
+      document.getElementById('st-peak').textContent = stats.max_peak;
+      document.getElementById('st-total').textContent = stats.total_participants;
+      document.getElementById('obs-url').value = `${location.origin}/alerts.html?key=${user.alert_key}`;
+
+      const banner = document.getElementById('sub-banner');
+      if (user.subscriptionActive) {
+        banner.innerHTML = `<span class="badge badge-active">اشتراك مفعل</span> ينتهي في: ${user.subscription_expires_at ? new Date(user.subscription_expires_at).toLocaleDateString('ar-SA') : 'دائم (أدمن)'}`;
+      } else {
+        banner.innerHTML = `<span class="badge badge-inactive">غير مفعل</span> تواصل مع الأدمن لتفعيل اشتراكك أو الفترة التجريبية حتى تتمكن من فتح الغرف.`;
+      }
+
+      if (user.tiktok_display_name) {
+        document.getElementById('tiktok-info').innerHTML = `
+          <img src="${user.tiktok_avatar}" width="48" style="border-radius:50%;vertical-align:middle;margin-left:10px;">
+          <strong>${user.tiktok_display_name}</strong> | المتابعين: ${user.tiktok_followers} | الإعجابات: ${user.tiktok_likes} | الفيديوهات: ${user.tiktok_videos}
+        `;
+      }
+
+      document.getElementById('rooms-list').innerHTML = rooms.map(r => `
+        <div style="display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid rgba(255,255,255,0.1);">
+          <span>غرفة رقم: <strong>${r.code}</strong> (${r.status === 'open' ? 'مفتوحة' : 'مغلقة'}) - أعلى حضور: ${r.peak_players}</span>
+          <div>
+            ${r.status === 'open' ? `<a class="btn" href="roulette.html?code=${r.code}">دخول</a> <button class="btn btn-danger" onclick="closeRoom('${r.code}')">إغلاق</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function createRoom() {
+      const res = await fetch('/api/rooms', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ game_type: 'roulette' }) });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error);
+      loadMe();
+    }
+
+    async function closeRoom(code) {
+      await fetch(`/api/rooms/${code}/close`, { method: 'POST' });
+      loadMe();
+    }
+
+    async function testAlert() {
+      await fetch('/api/alerts/test', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({}) });
+      alert('تم إرسال التنبيه التجريبي!');
+    }
+
+    async function regenKey() {
+      await fetch('/api/alerts/regenerate-key', { method: 'POST' });
+      loadMe();
+    }
+
+    async function logout() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      location.href = 'login.html';
+    }
+
+    loadMe();
+  </script>
+</body>
+</html>
