@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة الأدمن - سكون لايف</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="navbar">
+    <strong>لوحة إدارة سكون لايف (الأدمن)</strong>
+    <a href="dashboard.html" class="btn btn-outline">العودة للداشبورد</a>
+  </div>
+  <div class="container">
+    <div class="grid-3">
+      <div class="card"><h3>الستريمرز</h3><h2 id="ad-streamers">0</h2></div>
+      <div class="card"><h3>الغرف المفتوحة</h3><h2 id="ad-rooms">0</h2></div>
+      <div class="card"><h3>اللاعبون الآن</h3><h2 id="ad-players">0</h2></div>
+    </div>
+
+    <div class="card">
+      <h3>إدارة الستريمرز والاشتراكات</h3>
+      <table>
+        <thead><tr><th>المستخدم</th><th>الحالة</th><th>الانتهاء</th><th>إجراءات</th></tr></thead>
+        <tbody id="users-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>الغرف المفتوحة حالياً</h3>
+      <div id="open-rooms"></div>
+    </div>
+  </div>
+  <script>
+    async function loadAdmin() {
+      const res = await fetch('/api/admin/overview');
+      if (!res.ok) return location.href = 'login.html';
+      const data = await res.json();
+      document.getElementById('ad-streamers').textContent = data.stats.total_streamers;
+      document.getElementById('ad-rooms').textContent = data.stats.open_rooms;
+      document.getElementById('ad-players').textContent = data.stats.online_players;
+
+      document.getElementById('users-body').innerHTML = data.users.map(u => `
+        <tr>
+          <td>${u.username}</td>
+          <td>${u.is_active ? '<span class="badge badge-active">مفعل</span>' : '<span class="badge badge-inactive">موقوف</span>'}</td>
+          <td>${u.subscription_expires_at ? new Date(u.subscription_expires_at).toLocaleDateString('ar-SA') : '-'}</td>
+          <td>
+            <button class="btn" onclick="updateSub(${u.id}, {is_active:true, days:30})">تفعيل 30 يوم</button>
+            ${!u.trial_used ? `<button class="btn btn-outline" onclick="updateSub(${u.id}, {is_active:true, use_trial:true})">تجربة 7 أيام</button>` : ''}
+            <button class="btn btn-danger" onclick="updateSub(${u.id}, {is_active:false})">إيقاف</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('open-rooms').innerHTML = data.openRooms.map(r => `
+        <div style="display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid rgba(255,255,255,0.1);">
+          <span>غرفة ${r.code} - الستريمر: ${r.streamer_name}</span>
+          <button class="btn btn-danger" onclick="closeRoom('${r.code}')">إغلاق إجباري</button>
+        </div>
+      `).join('') || 'لا توجد غرف مفتوحة حالياً';
+    }
+
+    async function updateSub(id, body) {
+      const res = await fetch(`/api/admin/users/${id}/subscription`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)
+      });
+      const d = await res.json();
+      if (!res.ok) alert(d.error);
+      loadAdmin();
+    }
+
+    async function closeRoom(code) {
+      await fetch(`/api/rooms/${code}/close`, { method: 'POST' });
+      loadAdmin();
+    }
+    loadAdmin();
+  </script>
+</body>
+</html>
