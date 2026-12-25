@@ -1,0 +1,14 @@
+<!-- public/register.html -->
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>حساب جديد - سكون لايف</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="container" style="max-width:420px;margin-top:80px;"><div class="card">
+<h2>تسجيل ستريمر جديد</h2>
+<input id="u" placeholder="اسم المستخدم"><input id="p" type="password" placeholder="كلمة المرور (6 أحرف+)">
+<button class="btn" style="width:100%" onclick="reg()">إنشاء حساب</button>
+<p style="text-align:center;"><a href="login.html" style="color:var(--accent-cyan);">لديك حساب؟ سجل دخولك</a></p>
+</div></div><script>
+async function reg(){
+  const r = await fetch('/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u.value,password:p.value})});
+  const d = await r.json(); alert(d.message || d.error);
+  if(r.ok) location.href = 'login.html';
+}
+</script></body></html>
