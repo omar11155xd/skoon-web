@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تنبيهات سكون لايف - OBS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800&display=swap" rel="stylesheet">
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    body { margin: 0; background: transparent; overflow: hidden; font-family: 'Cairo', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    #alert-box {
+      display: none; text-align: center; padding: 24px 36px; border-radius: 20px;
+      background: rgba(11, 14, 26, 0.85); border: 2px solid #00f2ea;
+      box-shadow: 0 0 30px rgba(0, 242, 234, 0.4); animation: popIn 0.4s ease;
+    }
+    @keyframes popIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    #alert-img { max-width: 240px; max-height: 180px; border-radius: 12px; margin-bottom: 12px; display: none; }
+    #alert-text { font-size: 28px; font-weight: 800; color: #fff; }
+  </style>
+</head>
+<body>
+  <div id="alert-box">
+    <img id="alert-img" src="" alt="">
+    <div id="alert-text"></div>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const key = params.get('key');
+    const socket = io();
+    if (key) socket.emit('join_alerts', key);
+
+    socket.on('trigger_alert', (data) => {
+      const box = document.getElementById('alert-box');
+      const img = document.getElementById('alert-img');
+      const text = document.getElementById('alert-text');
+
+      box.style.borderColor = data.accent_color || '#00f2ea';
+      text.style.color = data.text_color || '#ffffff';
+      text.textContent = (data.message_template || '{user}').replace('{user}', data.username || 'بطل');
+
+      if (data.media_url) { img.src = data.media_url; img.style.display = 'inline-block'; }
+      else { img.style.display = 'none'; }
+
+      if (data.sound_url) { new Audio(data.sound_url).play().catch(() => {}); }
+
+      box.style.display = 'block';
+      setTimeout(() => { box.style.display = 'none'; }, (data.duration_sec || 5) * 1000);
+    });
+  </script>
+</body>
+</html>
