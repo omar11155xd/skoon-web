@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الروليت | سكون لايف</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="brand-link" aria-label="سكون لايف">
+      <img src="assets/logo.png" alt="سكون لايف" class="logo" height="48">
+    </a>
+    <nav class="nav-actions">
+      <a href="register.html" class="btn btn-primary">ابدأ أسبوع مجاني</a>
+      <a href="login.html" class="btn btn-outline">تسجيل الدخول</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card center-text">
+      <h1>غرفة الروليت: <span id="rc"></span></h1>
+      <button type="button" class="btn btn-primary" onclick="spin()">تدوير العجلة</button>
+      <h2 id="winner" class="winner-text"></h2>
+    </section>
+
+    <section class="grid-2">
+      <article class="card">
+        <h3>المشاركون (<span id="pc">0</span>)</h3>
+        <div id="plist"></div>
+      </article>
+      <article class="card">
+        <h3>الشات (اكتب: العب)</h3>
+        <div id="chat" class="chat-box"></div>
+        <input id="pname" placeholder="اسمك">
+        <input id="msg" placeholder="اكتب العب">
+        <button type="button" class="btn btn-primary full-width" onclick="send()">إرسال</button>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const code = new URLSearchParams(window.location.search).get('code') || '';
+    document.getElementById('rc').textContent = code;
+    const socket = io();
+    socket.emit('join_room', { code });
+
+    socket.on('players_update', (list) => {
+      document.getElementById('pc').textContent = list.length;
+      document.getElementById('plist').innerHTML = list.map((p) => `<div class="list-row">${p.name}</div>`).join('');
+    });
+
+    socket.on('new_chat', ({ playerName, text }) => {
+      const box = document.getElementById('chat');
+      box.innerHTML += `<div><strong>${playerName}:</strong> ${text}</div>`;
+      box.scrollTop = box.scrollHeight;
+    });
+
+    socket.on('roulette_result', ({ winner }) => {
+      document.getElementById('winner').textContent = `الفائز: ${winner.name}`;
+    });
+
+    function send() {
+      const pname = document.getElementById('pname').value.trim();
+      const msg = document.getElementById('msg').value.trim();
+      if (!pname) return alert('اكتب اسمك');
+      socket.emit('chat_message', { code, playerName: pname, text: msg });
+      document.getElementById('msg').value = '';
+    }
+
+    function spin() {
+      socket.emit('spin_roulette', { code });
+    }
+  </script>
+</body>
+</html>
